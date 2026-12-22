@@ -1,0 +1,9 @@
+rate,ct_srv_src,ct_state_ttl,service,label
+0.01,1,1,dns,0
+0.02,2,2,http,0
+1.25,8,4,ssh,1
+2.10,12,5,http,1
+0.50,6,3,smtp,0
+3.40,15,6,ftp,1
+0.08,3,2,dns,0
+1.80,10,5,ssh,1

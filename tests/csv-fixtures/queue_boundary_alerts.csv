@@ -1,0 +1,5 @@
+x1,x2,x3,x4,expected_queue
+1.0,1.0,1.0,4.5,Ignore / Auto-Close
+6.0,6.0,2.0,6.0,L1 Monitor
+5.0,6.5,5.0,7.0,L1 Investigate
+7.5,7.5,7.5,9.0,Immediate Escalation

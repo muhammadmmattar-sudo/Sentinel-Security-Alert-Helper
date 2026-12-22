@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinel FIS — SOC Triage Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">S</div><div><strong>Sentinel</strong><span>FIS Console</span></div></div>
+    <nav>
+      <button class="nav-item active" data-view="overview"><span>⌂</span>Overview</button>
+      <button class="nav-item" data-view="triage"><span>◎</span>Live Triage</button>
+      <button class="nav-item" data-view="benchmarks"><span>▥</span>Benchmarks</button>
+      <button class="nav-item" data-view="rules"><span>⌘</span>Rule Engine</button>
+      <button class="nav-item" data-view="prevention"><span>◈</span>Prevention</button>
+    </nav>
+    <div class="system-card"><span class="live-dot"></span><div><b>Engine online</b><small>Mamdani FIS · 16 rules</small></div></div>
+  </aside>
+
+  <main>
+    <header>
+      <div><p class="eyebrow">SOC OPERATIONS / MODEL DEMONSTRATION</p><h1 id="pageTitle">Command overview</h1></div>
+      <div class="header-actions">
+        <label class="mode-toggle" title="Choose local browser scoring or the Flask API">
+          <span>Mode</span>
+          <select id="modeSelect">
+            <option value="local">Local Fuzzy Mode</option>
+            <option value="api">Live API Mode</option>
+          </select>
+        </label>
+        <div class="status" id="apiStatus"><span></span><b>Local engine</b></div>
+        <button id="themeToggleBtn" class="icon-btn" title="Switch to dark mode" aria-label="Toggle dark mode">☾</button>
+        <button id="resetBtn" class="icon-btn" title="Reset scenario">↻</button>
+      </div>
+    </header>
+
+    <section id="overview" class="view active">
+      <div class="kpi-grid">
+        <article class="kpi"><div class="kpi-label"><span id="kpiDatasetLabel">Test alerts</span><b id="kpiDatasetTag">DATASET</b></div><strong id="kpiDatasetVal">3,000</strong><small id="kpiDatasetSub">Stratified hold-out set</small></article>
+        <article class="kpi accent"><div class="kpi-label"><span id="kpiDetectLabel">Attack detection</span><b>MAMDANI</b></div><strong id="kpiDetectVal">99.47%</strong><small id="kpiDetectSub">Recall · 746 of 750 attacks</small></article>
+        <article class="kpi"><div class="kpi-label"><span id="kpiFprLabel">False positives</span><b>FPR</b></div><strong id="kpiFprVal">4.93%</strong><small id="kpiFprSub">Within 5.0% target</small></article>
+        <article class="kpi"><div class="kpi-label"><span>Inference</span><b>LATENCY</b></div><strong id="kpiLatVal">~79 µs</strong><small id="kpiLatSub">Per alert on benchmark</small></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel queue-panel">
+          <div class="panel-head"><div><p class="eyebrow">ACTUATOR OUTPUT</p><h2>SOC queue routing</h2></div><span class="pill" id="queueTotalPill">3,000 alerts</span></div>
+          <div class="queue-list">
+            <div class="queue-row" id="queueRowIgnore" style="--p:51.17%"><div><span class="queue-dot gray"></span><b>Ignore / Auto-close</b><small>&lt; 30.0</small></div><strong id="queueCountIgnore">1,535</strong></div>
+            <div class="queue-row" id="queueRowMonitor" style="--p:17.0%"><div><span class="queue-dot amber"></span><b>L1 Monitor</b><small>30.0–47.99</small></div><strong id="queueCountMonitor">510</strong></div>
+            <div class="queue-row" id="queueRowInvestigate" style="--p:3.27%"><div><span class="queue-dot orange"></span><b>L1 Investigate</b><small>48.0–58.49</small></div><strong id="queueCountInvestigate">98</strong></div>
+            <div class="queue-row" id="queueRowEscalation" style="--p:28.57%"><div><span class="queue-dot red"></span><b>Immediate escalation</b><small>≥ 58.5</small></div><strong id="queueCountEscalation">857</strong></div>
+          </div>
+        </article>
+
+        <article class="panel model-panel">
+          <div class="panel-head"><div><p class="eyebrow">MODEL COMPARISON</p><h2 id="modelPanelTitle">Clean telemetry benchmark</h2></div><span class="pill" id="modelPanelPill">Benchmark</span></div>
+          <div class="model-bars">
+            <div class="model-bar"><div class="bar-label"><span>Mamdani FIS</span><b id="barMamdaniVal">92.84%</b></div><div class="track"><i id="barMamdaniFill" style="width:92.84%"></i></div></div>
+            <div class="model-bar"><div class="bar-label"><span>Crisp rules</span><b id="barCrispVal">75.92%</b></div><div class="track"><i id="barCrispFill" class="crisp" style="width:75.92%"></i></div></div>
+            <div class="model-bar"><div class="bar-label"><span>CART depth 5</span><b id="barCartVal">99.13%</b></div><div class="track"><i id="barCartFill" class="cart" style="width:99.13%"></i></div></div>
+          </div>
+          <div class="model-foot"><span><i class="legend mamdani"></i>Mamdani FIS</span><span><i class="legend crisp"></i>Crisp</span><span><i class="legend cart"></i>CART</span></div>
+        </article>
+
+        <article class="panel simulator-panel">
+          <div class="panel-head"><div><p class="eyebrow">LIVE DEMONSTRATION</p><h2>Alert triage inspector</h2></div><button id="scenarioBtn" class="secondary-btn">Stealth probe</button></div>
+          <div class="simulator-grid">
+            <div class="controls" id="controls">
+              <label><div><span>Flow anomaly severity</span><output id="x1Out">4.4</output></div><input id="x1" type="range" min="0" max="10" step="0.1" value="4.4"></label>
+              <label><div><span>Connection burst frequency</span><output id="x2Out">6.8</output></div><input id="x2" type="range" min="0" max="10" step="0.1" value="6.8"></label>
+              <label><div><span>Threat-intel suspicion</span><output id="x3Out">7.2</output></div><input id="x3" type="range" min="0" max="10" step="0.1" value="7.2"></label>
+              <label><div><span>Asset criticality</span><output id="x4Out">9.2</output></div><input id="x4" type="range" min="0" max="10" step="0.1" value="9.2"></label>
+            </div>
+            <div class="risk-card">
+              <div class="risk-ring" id="riskRing"><div><strong id="riskScore">—</strong><span>/ 100</span></div></div>
+              <div class="risk-verdict"><span id="riskState">Analyzing</span><b id="queueState">L1 Investigate</b></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="panel-head"><div><p class="eyebrow">ROBUSTNESS</p><h2>F1-score under sensor noise</h2></div><span class="pill" id="noisePanelPill">Benchmark</span></div>
+          <div id="noiseChart" class="noise-chart"></div>
+        </article>
+
+        <article class="panel batch-panel">
+          <div class="panel-head">
+            <div><p class="eyebrow">BATCH TRIAGE</p><h2>UNSW-NB15 CSV upload</h2></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="resetBenchmarkBtn" class="secondary-btn" style="display:none" title="Restore default 3,000-alert benchmark">Reset benchmark</button>
+              <label class="upload-btn">Choose CSV<input id="csvUpload" type="file" accept=".csv,text/csv" /></label>
+            </div>
+          </div>
+          <div id="batchStatus" class="batch-status">Available in Live API Mode. Upload a CSV containing UNSW-style raw telemetry or x1–x4 columns.</div>
+          <div id="batchQueueCounts" class="batch-queue-counts"></div>
+          <div id="batchToolbar" class="batch-toolbar" style="display:none"></div>
+          <div id="batchTableWrap" class="batch-table-wrap"></div>
+          <div id="batchPagination" class="batch-pagination" style="display:none"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="triage" class="view">
+      <div id="triageLiveBar" class="triage-live-bar" style="display:none">
+        <div class="triage-live-info">
+          <span class="pill" id="triageSourcePill">Live CSV</span>
+          <b id="triageRowLabel">Alert #1</b>
+          <small id="triageRowMeta"></small>
+        </div>
+        <div class="triage-live-controls">
+          <select id="triageQueueFilter" title="Filter live alerts by SOC queue">
+            <option value="all">All queues</option>
+            <option value="Ignore / Auto-Close">Ignore / Auto-Close</option>
+            <option value="L1 Monitor">L1 Monitor</option>
+            <option value="L1 Investigate">L1 Investigate</option>
+            <option value="Immediate Escalation">Immediate Escalation</option>
+          </select>
+          <button type="button" class="page-btn" id="triagePrevBtn">‹ Prev alert</button>
+          <button type="button" class="page-btn" id="triageNextBtn">Next alert ›</button>
+        </div>
+      </div>
+      <div class="triage-layout">
+        <article class="panel triage-controls">
+          <div class="panel-head"><div><p class="eyebrow">4-INPUT INSPECTOR</p><h2>Configure alert telemetry</h2></div><span class="pill" id="triageModePill">Manual</span></div>
+          <div id="triageControls" class="controls"></div>
+          <div id="triageVerdictBar" class="triage-verdict-bar"></div>
+        </article>
+        <article class="panel centroid-panel"><div class="panel-head"><div><p class="eyebrow">CENTROID DEFUZZIFICATION</p><h2>Aggregated output</h2></div><b id="centroidBadge">—</b></div><div id="centroidChart" class="centroid-chart"></div></article>
+      </div>
+      <article class="panel active-rules"><div class="panel-head"><div><p class="eyebrow">RULE FIRING</p><h2>Active Mamdani rules</h2></div><span class="pill" id="activeRuleCount">0 fired</span></div><div id="ruleList" class="rule-list"></div></article>
+    </section>
+
+    <section id="benchmarks" class="view">
+      <div class="benchmark-grid">
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">METRICS</p><h2>Clean test comparison</h2></div><span class="pill" id="benchCleanPill">Benchmark · 3,000</span></div><table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>FPR</th><th>Lat (µs)</th></tr></thead><tbody id="benchmarkTable"></tbody></table></article>
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">NOISE STRESS TEST</p><h2>F1 & false positive rate</h2></div><span class="pill" id="benchNoisePill">Benchmark</span></div><table><thead><tr><th>Noise σ</th><th>Mamdani F1 / FPR</th><th>Crisp F1 / FPR</th><th>CART F1 / FPR</th></tr></thead><tbody id="noiseTable"></tbody></table></article>
+      </div>
+      <div class="benchmark-grid" style="margin-top:14px">
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">SCORE DISTRIBUTION</p><h2>Centroid score histogram (y*)</h2></div><span class="pill" id="scoreDistPill">Mean y* —</span></div><div id="scoreDistChart" class="noise-chart"></div></article>
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">CONFUSION MATRIX</p><h2>Detection breakdown (TP / FP / TN / FN)</h2></div><span class="pill" id="confusionPill">Benchmark</span></div><table><thead><tr><th>Model</th><th>TP</th><th>FP</th><th>TN</th><th>FN</th></tr></thead><tbody id="confusionTable"></tbody></table></article>
+      </div>
+    </section>
+
+    <section id="rules" class="view">
+      <div class="rules-layout">
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">MEMBERSHIP FUNCTIONS</p><h2>Input universes</h2></div><span class="pill" id="inputMfPill">Current alert</span></div><div id="inputMfChart" class="mf-chart"></div></article>
+        <article class="panel"><div class="panel-head"><div><p class="eyebrow">OUTPUT UNIVERSE</p><h2>Priority membership functions</h2></div><span class="pill" id="outputMfPill">Cutoff 58.5</span></div><div id="outputMfChart" class="mf-chart"></div></article>
+      </div>
+      <article class="panel" style="margin-top:14px"><div class="panel-head"><div><p class="eyebrow">EXPERT SYSTEM</p><h2>16-rule Mamdani knowledge base</h2></div><span class="pill" id="allRulesPill">Static rules</span></div><div id="allRules" class="all-rules"></div></article>
+    </section>
+
+    <section id="prevention" class="view">
+      <div class="kpi-grid" id="preventionSummaryGrid">
+        <article class="kpi accent"><div class="kpi-label"><span>Immediate containment</span><b>≥ 58.5</b></div><strong id="prevEscalationCount">857</strong><small id="prevEscalationSub">Block IOC · isolate host</small></article>
+        <article class="kpi"><div class="kpi-label"><span>Active investigation</span><b>48.0–58.49</b></div><strong id="prevInvestigateCount">98</strong><small id="prevInvestigateSub">Correlate SIEM/EDR · sandbox</small></article>
+        <article class="kpi"><div class="kpi-label"><span>Preventive hardening</span><b>30.0–47.99</b></div><strong id="prevMonitorCount">510</strong><small id="prevMonitorSub">Rate-limit · allowlist audit</small></article>
+        <article class="kpi"><div class="kpi-label"><span>Baseline hygiene</span><b>&lt; 30.0</b></div><strong id="prevIgnoreCount">1,535</strong><small id="prevIgnoreSub">Auto-close · log retention</small></article>
+      </div>
+
+      <div class="prevention-grid">
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">LIVE COUNTERMEASURES</p><h2>Prioritized prevention points</h2></div><span class="pill" id="prevSourcePill">Benchmark</span></div>
+          <div id="livePreventionList" class="prevention-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">ACTUATOR PLAYBOOKS</p><h2>4-tier SOC response actions</h2></div><span class="pill" id="prevTierPill">Active tier</span></div>
+          <div id="tierPlaybookList" class="playbook-list"></div>
+        </article>
+      </div>
+
+      <article class="panel" style="margin-top:14px">
+        <div class="panel-head"><div><p class="eyebrow">OPERATIONAL SAFEGUARDS</p><h2>SOC deployment prevention checklist</h2></div><span class="pill" id="prevCheckCount">0 / 6 verified</span></div>
+        <div id="preventionChecklist" class="prevention-checklist"></div>
+      </article>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
